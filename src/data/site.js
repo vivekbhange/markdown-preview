@@ -4,7 +4,7 @@
 export const SITE = {
   name: 'Markdown Preview',
   origin: 'https://markdown.vivekbhange.tech',
-  repo: 'https://github.com/vivekbhange-hub/markdown-preview',
+  repo: 'https://github.com/vivekbhange/markdown-preview',
   author: 'Vivek Bhange',
   authorUrl: 'https://vivekbhange.tech',
   hub: 'https://vivekbhange.tech/tools/markdown/',
