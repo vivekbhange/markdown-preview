@@ -14,15 +14,15 @@ export const SITE = {
 
 const PRIVATE = {
   q: 'Is my document uploaded or saved anywhere?',
-  a: 'No. The editor runs in your browser. Your text is turned into a preview on your device and is never sent to a server. A draft is kept in this browser only, so it is still there if you close the tab. Share links carry the document inside the link itself, after the # sign, which browsers never send to a server.',
+  a: 'No. The editor runs in your browser. Your text is turned into a preview on your device and is never sent to a server. A draft is kept in this browser only, so it is still there if you close the tab. Only when you make a share link is a copy stored, and it is encrypted in your browser first, so the server cannot read it.',
 };
 const FEATURES = {
   q: 'Which Markdown features are supported?',
   a: 'Everything in GitHub Flavored Markdown: headings, lists, tables, task lists, strikethrough, links and images, plus footnotes, code highlighting for over 20 languages, maths with KaTeX ($...$ and $$...$$) and Mermaid diagrams in ```mermaid code blocks.',
 };
 const SHARE = {
-  q: 'How do share links work without a server?',
-  a: 'The whole document is compressed and put into the link after the # sign. Whoever opens the link sees the same document, rendered in their own browser. Very long documents make very long links, which some chat apps cut short; download the .md file for those.',
+  q: 'How do share links work, and who can read them?',
+  a: 'Share link makes a short link. Your browser compresses the document and encrypts it with a new random key, and only the encrypted copy is stored. The key is in the link after the # sign, which browsers never send to a server, so only people with the full link can read the document. Links work for 90 days. If a short link cannot be made, you get a longer link that holds the whole document instead.',
 };
 
 export const TOOL_PAGES = [
@@ -32,7 +32,7 @@ export const TOOL_PAGES = [
     description: 'Write Markdown and see it rendered as you type: tables, task lists, code, maths and Mermaid diagrams. Export to HTML or PDF. Free and private.',
     h1: 'Markdown editor with live preview',
     sub: 'Type on the left, see it rendered on the right. Export to HTML or PDF, or share a link.',
-    lede: 'Write or paste Markdown on the left and see it rendered on the right as you type. Export to HTML or PDF, or share it as a link. Nothing is uploaded.',
+    lede: 'Write or paste Markdown on the left and see it rendered on the right as you type. Export to HTML or PDF, or share it as a short link. Your writing stays in your browser unless you share it.',
     steps: ['Type or paste Markdown, or open a .md file from your device.', 'Watch the preview update as you type. Tables, code, maths and diagrams all render.', 'Download it as Markdown, HTML or PDF, or copy a share link.'],
     faq: [PRIVATE, FEATURES, SHARE, { q: 'Is it free?', a: 'Yes. No sign-up, no ads and no limits. It is open source under the MIT licence.' }],
   },

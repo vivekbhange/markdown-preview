@@ -1,13 +1,13 @@
 /* Styles for rendered Markdown. Also embedded into downloaded HTML files, so keep it self-contained:
-   it uses its own variables with light defaults and a dark override. */
+   it uses its own variables with light defaults and a dark override for the screen only (print and downloads stay light). */
 .md { --md-ink: #1f2328; --md-muted: #59636e; --md-line: #d1d9e0; --md-soft: #f6f8fa; --md-link: #0969da; --md-mark: #fff8c5;
   max-width: var(--md-width, 780px); margin: 0 auto; color: var(--md-ink); line-height: var(--md-lh, 1.65); overflow-wrap: break-word;
   font-family: var(--md-font, Calibri, Carlito, 'Segoe UI', sans-serif); font-size: var(--md-size, 16px); }
 .md p, .md li, .md blockquote { text-align: var(--md-align, start); hyphens: auto; }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .md { --md-ink: #e6edf3; --md-muted: #9198a1; --md-line: #3d444d; --md-soft: #151b23; --md-link: #4493f8; --md-mark: #4d4000; }
 }
-:root[data-theme="dark"] .md { --md-ink: #e6edf3; --md-muted: #9198a1; --md-line: #3d444d; --md-soft: #151b23; --md-link: #4493f8; --md-mark: #4d4000; }
+@media screen { :root[data-theme="dark"] .md { --md-ink: #e6edf3; --md-muted: #9198a1; --md-line: #3d444d; --md-soft: #151b23; --md-link: #4493f8; --md-mark: #4d4000; } }
 .md > :first-child { margin-top: 0; }
 .md h1, .md h2, .md h3, .md h4, .md h5, .md h6 { margin: 1.6em 0 .6em; line-height: 1.25; font-weight: 650; font-family: inherit; letter-spacing: 0; }
 .md h1 { font-size: 2em; padding-bottom: .3em; border-bottom: 1px solid var(--md-line); }
@@ -47,7 +47,7 @@
 .md .hljs-built_in, .md .hljs-symbol, .md .hljs-name, .md .hljs-selector-class, .md .hljs-selector-id { color: #953800; }
 .md .hljs-deletion { color: #82071e; background: #ffebe9; }
 .md .hljs-addition { background: #dafbe1; }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .md .hljs-comment, :root:not([data-theme="light"]) .md .hljs-quote { color: #9198a1; }
   :root:not([data-theme="light"]) .md .hljs-keyword, :root:not([data-theme="light"]) .md .hljs-selector-tag, :root:not([data-theme="light"]) .md .hljs-type, :root:not([data-theme="light"]) .md .hljs-meta .hljs-keyword { color: #ff7b72; }
   :root:not([data-theme="light"]) .md .hljs-string, :root:not([data-theme="light"]) .md .hljs-regexp, :root:not([data-theme="light"]) .md .hljs-meta .hljs-string { color: #a5d6ff; }
@@ -57,14 +57,16 @@
   :root:not([data-theme="light"]) .md .hljs-deletion { color: #ffdcd7; background: #67060c; }
   :root:not([data-theme="light"]) .md .hljs-addition { color: #aff5b4; background: #033a16; }
 }
-:root[data-theme="dark"] .md .hljs-comment, :root[data-theme="dark"] .md .hljs-quote { color: #9198a1; }
-:root[data-theme="dark"] .md .hljs-keyword, :root[data-theme="dark"] .md .hljs-selector-tag, :root[data-theme="dark"] .md .hljs-type, :root[data-theme="dark"] .md .hljs-meta .hljs-keyword { color: #ff7b72; }
-:root[data-theme="dark"] .md .hljs-string, :root[data-theme="dark"] .md .hljs-regexp, :root[data-theme="dark"] .md .hljs-meta .hljs-string { color: #a5d6ff; }
-:root[data-theme="dark"] .md .hljs-number, :root[data-theme="dark"] .md .hljs-literal, :root[data-theme="dark"] .md .hljs-variable, :root[data-theme="dark"] .md .hljs-template-variable, :root[data-theme="dark"] .md .hljs-attr, :root[data-theme="dark"] .md .hljs-attribute { color: #79c0ff; }
-:root[data-theme="dark"] .md .hljs-title, :root[data-theme="dark"] .md .hljs-title.function_, :root[data-theme="dark"] .md .hljs-section { color: #d2a8ff; }
-:root[data-theme="dark"] .md .hljs-built_in, :root[data-theme="dark"] .md .hljs-symbol, :root[data-theme="dark"] .md .hljs-name, :root[data-theme="dark"] .md .hljs-selector-class, :root[data-theme="dark"] .md .hljs-selector-id { color: #ffa657; }
-:root[data-theme="dark"] .md .hljs-deletion { color: #ffdcd7; background: #67060c; }
-:root[data-theme="dark"] .md .hljs-addition { color: #aff5b4; background: #033a16; }
+@media screen {
+  :root[data-theme="dark"] .md .hljs-comment, :root[data-theme="dark"] .md .hljs-quote { color: #9198a1; }
+  :root[data-theme="dark"] .md .hljs-keyword, :root[data-theme="dark"] .md .hljs-selector-tag, :root[data-theme="dark"] .md .hljs-type, :root[data-theme="dark"] .md .hljs-meta .hljs-keyword { color: #ff7b72; }
+  :root[data-theme="dark"] .md .hljs-string, :root[data-theme="dark"] .md .hljs-regexp, :root[data-theme="dark"] .md .hljs-meta .hljs-string { color: #a5d6ff; }
+  :root[data-theme="dark"] .md .hljs-number, :root[data-theme="dark"] .md .hljs-literal, :root[data-theme="dark"] .md .hljs-variable, :root[data-theme="dark"] .md .hljs-template-variable, :root[data-theme="dark"] .md .hljs-attr, :root[data-theme="dark"] .md .hljs-attribute { color: #79c0ff; }
+  :root[data-theme="dark"] .md .hljs-title, :root[data-theme="dark"] .md .hljs-title.function_, :root[data-theme="dark"] .md .hljs-section { color: #d2a8ff; }
+  :root[data-theme="dark"] .md .hljs-built_in, :root[data-theme="dark"] .md .hljs-symbol, :root[data-theme="dark"] .md .hljs-name, :root[data-theme="dark"] .md .hljs-selector-class, :root[data-theme="dark"] .md .hljs-selector-id { color: #ffa657; }
+  :root[data-theme="dark"] .md .hljs-deletion { color: #ffdcd7; background: #67060c; }
+  :root[data-theme="dark"] .md .hljs-addition { color: #aff5b4; background: #033a16; }
+}
 @media print {
   .md { --md-ink: #000; --md-link: #0645ad; max-width: none; }
   .md pre, .md table, .md figure, .md blockquote { break-inside: avoid; }

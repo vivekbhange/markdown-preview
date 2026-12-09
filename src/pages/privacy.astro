@@ -2,18 +2,19 @@
 import Base from '../layouts/Base.astro';
 import { SITE } from '../data/site.js';
 ---
-<Base title={`Privacy | ${SITE.name}`} description="How Markdown Preview handles your writing: it is rendered in your browser and never uploaded. Drafts stay on your device.">
+<Base title={`Privacy | ${SITE.name}`} description="How Markdown Preview handles your writing: it is rendered in your browser, drafts stay on your device, and share links are encrypted before they are stored.">
   <div class="narrow">
-    <header class="page-head"><h1>Privacy</h1><p class="lede">Short version: your writing never leaves your device.</p></header>
+    <header class="page-head"><h1>Privacy</h1><p class="lede">Short version: your writing stays on your device. If you make a share link, only an encrypted copy is stored, and the server cannot read it.</p></header>
     <div class="prose">
       <h2>Your writing</h2>
-      <p>The editor runs inside your browser tab. Your Markdown is turned into a preview on your device and is never sent to this site or anyone else. There is no server that receives documents.</p>
+      <p>The editor runs inside your browser tab. Your Markdown is turned into a preview on your device and is not sent to this site or anyone else while you write. The only time a document leaves your device is when you make a share link, described below.</p>
       <h2>Drafts</h2>
       <p>Your current draft is kept in this browser's local storage so it is still there after you close the tab. It never leaves the device. Clear it by deleting the text, or by clearing this site's data in your browser.</p>
       <h2>Share links</h2>
-      <p>A share link contains the whole document, compressed, after the <code>#</code> in the address. Browsers never send that part of an address to a server, so sharing does not upload anything. Anyone with the link can read the document, so share it only with people you trust.</p>
+      <p>When you select Share link, your browser compresses the document and encrypts it (AES-GCM) with a new random key. Only the encrypted copy is sent to this site, which stores it on Cloudflare for 90 days and then deletes it. The key is placed in the link after the <code>#</code>, and browsers never send that part of an address to a server, so the site stores something it cannot read. Anyone with the full link can read the document, so share it only with people you trust.</p>
+      <p>If a short link cannot be made, you get a full-length link instead. It holds the whole document, compressed, after the <code>#</code>, and nothing is stored anywhere. Older share links of this kind keep working.</p>
       <h2>Images in your Markdown</h2>
-      <p>If your Markdown includes images from other websites, your browser loads them from those websites, as it would for any web page. Everything else, including fonts and code, is served from this site. The page is not allowed to send data to other sites.</p>
+      <p>If your Markdown includes images from other websites, your browser loads them from those websites, as it would for any web page. Everything else, including fonts and code, is served from this site. The page is not allowed to send data to any other site.</p>
       <h2>Cookies and tracking</h2>
       <p>No accounts, no cookies, no advertising, and no tracking of what you write. The site is hosted on Cloudflare, which keeps standard server logs (such as IP addresses and pages requested) to run and protect the service.</p>
       <h2>Contact</h2>

@@ -1,12 +1,21 @@
 // Cloudflare Workers config. The site is deployed as a Worker with static assets: Workers Builds runs
 // `npm run build`, then `npx wrangler deploy`, which uploads dist/ and applies public/_headers.
 // not_found_handling serves the site's own 404 page instead of an empty response.
+// worker/index.js runs only for the short share links (/api/share*, /s/*); everything else is static.
+// SHARES holds the encrypted short-link documents. It has no id here, so Wrangler creates the namespace
+// on the first deploy (automatic provisioning). If that ever fails, the site falls back to full-length links.
 {
   "name": "markdown-preview",
   "compatibility_date": "2026-11-01",
+  "main": "./worker/index.js",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash"
-  }
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/share", "/api/share/*", "/s/*"]
+  },
+  "kv_namespaces": [
+    { "binding": "SHARES" }
+  ]
 }

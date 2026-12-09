@@ -1,10 +1,11 @@
 // The live editor. Everything happens in this tab: Markdown is rendered with markdown-it, cleaned with
-// DOMPurify (share links mean the text may come from someone else), and shown. No network requests.
+// DOMPurify (share links mean the text may come from someone else), and shown. The only network requests are
+// for short share links, which send and fetch encrypted bytes the server cannot read (see lib/share.js).
 import DOMPurify from 'dompurify';
 import 'katex/dist/katex.min.css';
 import mdCss from '../styles/md.css?raw';
 import { render, titleOf, fileNameOf, stats } from '../lib/render.js';
-import { encode, decode, LONG_LINK } from '../lib/share.js';
+import { encode, decode, LONG_LINK, SHORT_PATH, SHARE_DAYS, createShortLink, openShortLink } from '../lib/share.js';
 import { highlight, plain } from '../lib/highlight.js';
 import SAMPLE from '../data/sample.md?raw';
 
@@ -46,8 +47,26 @@ function init(root) {
   const flash = (btn, text) => { const old = btn.textContent; btn.textContent = text; setTimeout(() => { btn.textContent = old; }, 1600); announce(text); };
 
   // ---- starting text: a share link, else the saved draft, else the example ----
-  const shared = location.hash.includes('md=') ? decode(location.hash) : null;
-  if (shared !== null) {
+  const short = location.pathname.match(SHORT_PATH);
+  const shared = !short && location.hash.includes('md=') ? decode(location.hash) : null;
+  if (short) {
+    // Short link: fetch the encrypted copy and open it with the key from after the #.
+    const key = location.hash.slice(1);
+    src.value = '';
+    autosave = false;
+    banner.hidden = false;
+    banner.textContent = 'Opening the shared document…';
+    history.replaceState(null, '', '/'); // keep the key out of the address bar and history
+    openShortLink(short[1], key).then((text) => {
+      src.value = text;
+      update();
+      banner.textContent = 'You opened a shared document. Edits here are not saved to your draft; use Download .md to keep a copy.';
+    }).catch((e) => {
+      banner.textContent = e.message === 'expired'
+        ? `This shared link has expired or does not exist. Shared links last ${SHARE_DAYS} days.`
+        : 'This shared document could not be opened. The link may be incomplete: check that it was copied in full, including the part after #.';
+    });
+  } else if (shared !== null) {
     src.value = shared;
     autosave = false;
     banner.hidden = false;
@@ -277,10 +296,11 @@ function init(root) {
     const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const hasMath = out.querySelector('.katex');
     return `<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>${esc(title)}</title>
 ${hasMath ? '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">\n' : ''}<style>
 body { margin: 0; padding: 40px 20px; background: #fff; color: #1f2328; font: 16px/1.65 Calibri, Carlito, "Segoe UI", sans-serif; }
@@ -312,15 +332,33 @@ ${out.innerHTML}
       document.title = prev;
     }
     if (act === 'share') {
-      const url = `${location.origin}${location.pathname}#md=${encode(src.value)}`;
+      // Short encrypted link first; if the store can't be reached, fall back to a full-length link.
+      const label = btn.textContent;
+      btn.textContent = 'Creating link…';
+      btn.disabled = true;
+      let long = false;
+      const link = createShortLink(src.value).catch(() => { long = true; return `${location.origin}/#md=${encode(src.value)}`; });
       try {
-        await navigator.clipboard.writeText(url);
-        flash(btn, url.length > LONG_LINK ? 'Copied (long link)' : 'Link copied');
-        if (url.length > LONG_LINK) {
-          banner.hidden = false;
-          banner.textContent = `This link is ${url.length.toLocaleString()} characters long. Some chat apps cut long links short; for long documents, send the .md file instead.`;
-        }
-      } catch { flash(btn, 'Copy failed'); }
+        // ClipboardItem with a promise keeps the click's permission while the link is made (Safari needs this).
+        if (window.ClipboardItem) {
+          try { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': link.then((u) => new Blob([u], { type: 'text/plain' })) })]); }
+          catch { await navigator.clipboard.writeText(await link); }
+        } else await navigator.clipboard.writeText(await link);
+        const url = await link;
+        btn.disabled = false;
+        btn.textContent = label;
+        flash(btn, 'Link copied');
+        banner.hidden = false;
+        banner.textContent = long
+          ? (url.length > LONG_LINK
+            ? `A short link could not be made, so a full-length link was copied (${url.length.toLocaleString()} characters). Some chat apps cut long links short; for long documents, send the .md file instead.`
+            : 'A short link could not be made, so a full-length link was copied. It holds the whole document and is not stored anywhere.')
+          : `Link copied: ${url.split('#')[0]}#… It works for ${SHARE_DAYS} days. Anyone with the full link can read the document; the server stores only an encrypted copy it cannot read.`;
+      } catch {
+        btn.disabled = false;
+        btn.textContent = label;
+        flash(btn, 'Copy failed');
+      }
     }
     if (act === 'sample') {
       if (src.value.trim() && src.value !== SAMPLE) {

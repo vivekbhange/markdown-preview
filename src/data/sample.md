@@ -1,6 +1,6 @@
 # Welcome to Markdown Preview
 
-Write on the left, see the result on the right. **Nothing leaves your browser.**
+Write on the left, see the result on the right. **Your writing stays in your browser.**
 Your draft is kept on this device, so you can close the tab and come back.
 
 ## Text

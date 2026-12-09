@@ -1,7 +1,7 @@
 # Markdown Preview
 
 **A free Markdown editor with live preview that runs entirely in your browser.**
-Tables, task lists, code highlighting, maths and diagrams. Export to HTML or PDF, or share by link. Nothing is uploaded.
+Tables, task lists, code highlighting, maths and diagrams. Export to HTML or PDF, or share by short link. Your writing stays in your browser unless you share it, and shares are encrypted first.
 
 **Live:** https://markdown.vivekbhange.tech
 
@@ -13,7 +13,7 @@ Tables, task lists, code highlighting, maths and diagrams. Export to HTML or PDF
 - **Maths** with KaTeX: `$inline$` and `$$block$$`.
 - **Diagrams** with Mermaid in ` ```mermaid ` blocks. Mermaid is only downloaded when a document uses it.
 - **Export:** download `.md`, copy the HTML, download a styled standalone `.html` page, or save as PDF through the browser's print window.
-- **Share links** that contain the whole document, compressed, after the `#`. Browsers never send that part to a server.
+- **Short share links** (`/s/<id>#<key>`). The browser compresses and encrypts the document (AES-GCM, random key) and stores only the encrypted copy in Cloudflare KV for 90 days. The key stays after the `#`, which browsers never send to a server. If the store can't be reached, it falls back to a full-length link that holds the whole document after the `#`.
 - **Drafts** are kept in this browser's local storage. Opening a shared link never overwrites your draft.
 
 Pages: [editor](https://markdown.vivekbhange.tech/), [Markdown to HTML](https://markdown.vivekbhange.tech/markdown-to-html/), [Markdown to PDF](https://markdown.vivekbhange.tech/markdown-to-pdf/) and a [Markdown cheat sheet](https://markdown.vivekbhange.tech/markdown-cheat-sheet/).
@@ -43,7 +43,8 @@ npm run build    # static site in dist/
 | File | Job |
 |---|---|
 | `src/lib/render.js` | markdown-it with footnotes, task lists, KaTeX and highlight.js. Marks each block's source line for scroll sync. Output is not safe on its own; the browser sanitises it. |
-| `src/lib/share.js` | Share links: deflate (fflate) plus base64url in the URL fragment. |
+| `src/lib/share.js` | Share links: encrypt and decrypt short links, and the full-length fallback (deflate plus base64url in the fragment). |
+| `worker/` | Cloudflare Worker for `/api/share` (stores and returns encrypted shares in the `SHARES` KV namespace) and `/s/<id>` (serves the editor). |
 | `src/scripts/editor.js` | The editor: sanitising, Mermaid, drafts, scroll sync, file open and drop, exports and share links. |
 | `src/styles/md.css` | Styles for rendered Markdown, also embedded into downloaded HTML files. |
 | `src/data/site.js` | Text for each tool page. |
