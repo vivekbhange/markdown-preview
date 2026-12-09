@@ -1,8 +1,9 @@
 /* Styles for rendered Markdown. Also embedded into downloaded HTML files, so keep it self-contained:
    it uses its own variables with light defaults and a dark override. */
 .md { --md-ink: #1f2328; --md-muted: #59636e; --md-line: #d1d9e0; --md-soft: #f6f8fa; --md-link: #0969da; --md-mark: #fff8c5;
-  max-width: 780px; margin: 0 auto; color: var(--md-ink); line-height: 1.65; overflow-wrap: break-word;
-  font-family: Calibri, Carlito, 'Segoe UI', sans-serif; }
+  max-width: var(--md-width, 780px); margin: 0 auto; color: var(--md-ink); line-height: var(--md-lh, 1.65); overflow-wrap: break-word;
+  font-family: var(--md-font, Calibri, Carlito, 'Segoe UI', sans-serif); font-size: var(--md-size, 16px); }
+.md p, .md li, .md blockquote { text-align: var(--md-align, start); hyphens: auto; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .md { --md-ink: #e6edf3; --md-muted: #9198a1; --md-line: #3d444d; --md-soft: #151b23; --md-link: #4493f8; --md-mark: #4d4000; }
 }

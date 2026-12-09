@@ -165,29 +165,76 @@ details[open]::details-content { height: auto; }
 .site-foot a { color: var(--ink-2); }
 
 
-/* the editor */
-.editor { background: var(--surface); border: 1px solid var(--line); border-radius: calc(var(--radius) + 4px); box-shadow: var(--shadow); overflow: hidden; }
-.toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 10px; border-bottom: 1px solid var(--line); background: var(--bg); }
-.tb-group { display: flex; flex-wrap: wrap; gap: 6px; }
-.tb-btn { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 12px; font: 600 var(--step--1)/1 var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--line-2); border-radius: 999px; cursor: pointer; }
-.tb-btn:hover { border-color: var(--ink-2); }
-.tb-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+/* the editor: a full-screen app under the site header. Dark toolbar, numbered and coloured source, live preview. */
+.editor { --bar: #2b2b2f; --bar-ink: #ecebe8; --bar-hover: rgb(255 255 255 / .1); --bar-on: rgb(255 255 255 / .18);
+  --code-font: 14px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --gw: 44px;
+  display: flex; flex-direction: column; height: calc(100dvh - var(--head-h, 61px)); min-height: 420px;
+  background: var(--surface); border-bottom: 1px solid var(--line); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 5px 10px; background: var(--bar); color: var(--bar-ink); }
+.tb-group { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.tb-group + .tb-group { padding-left: 12px; border-left: 1px solid rgb(255 255 255 / .14); }
+.tb-btn { display: inline-flex; align-items: center; min-height: 32px; padding: 6px 10px; font: 500 .875rem/1 var(--sans); color: inherit; background: none; border: 0; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.tb-btn:hover { background: var(--bar-hover); }
+.tb-btn:focus-visible, .tb-check:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tb-btn.primary { background: var(--accent); color: #fff; }
 .tb-btn.primary:hover { background: var(--accent-hover); }
-.editor:has(#open-file:focus-visible) label[for=open-file] { outline: 3px solid var(--accent); outline-offset: 2px; }
-.views .tb-btn[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.banner { margin: 0; padding: 10px 14px; background: var(--accent-soft); font-size: var(--step--1); }
-.panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: clamp(420px, 72dvh, 900px); }
+.editor:has(#open-file:focus-visible) label[for=open-file] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.views .tb-btn[aria-pressed=true], .views .tb-btn[aria-expanded=true] { background: var(--bar-on); }
+.tb-check { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; font: 500 .875rem/1 var(--sans); border-radius: 6px; cursor: pointer; user-select: none; }
+.tb-check:hover { background: var(--bar-hover); }
+.tb-check input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.stylebar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--bg); font-size: .875rem; color: var(--ink-2); }
+.stylebar[hidden] { display: none; }
+.stylebar label { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+.stylebar select { min-height: 30px; padding: 3px 8px; font: 500 .875rem/1 var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--line-2); border-radius: 6px; cursor: pointer; }
+.stylebar select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.stylebar .tb-btn { min-height: 30px; margin-left: auto; color: var(--ink); border: 1px solid var(--line-2); }
+.stylebar .tb-btn:hover { background: var(--bg-2); }
+.banner { margin: 0; padding: 8px 14px; background: var(--accent-soft); font-size: .875rem; }
+.panes { --split: 50%; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, var(--split)) 9px minmax(0, 1fr); }
 .panes[data-view-mode=write] { grid-template-columns: minmax(0, 1fr); }
-.panes[data-view-mode=write] .pane-out, .panes[data-view-mode=preview] .pane-src { display: none; }
+.panes[data-view-mode=write] .pane-out, .panes[data-view-mode=preview] .pane-src,
+.panes[data-view-mode=write] .gutter, .panes[data-view-mode=preview] .gutter { display: none; }
 .panes[data-view-mode=preview] { grid-template-columns: minmax(0, 1fr); }
 .pane { min-height: 0; }
-.pane-src { border-right: 1px solid var(--line); }
-.panes[data-view-mode=write] .pane-src { border-right: 0; }
-#src { display: block; width: 100%; height: 100%; resize: none; border: 0; outline: 0; padding: 20px; background: var(--surface); color: var(--ink); font: 15px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; }
-#src:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
-.pane-out { overflow: auto; padding: 24px clamp(16px, 3vw, 36px); position: relative; }
-.statusbar { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 8px 14px; border-top: 1px solid var(--line); font-size: var(--step--1); color: var(--muted); background: var(--bg); }
-@media (max-width: 760px) { .panes { height: 70dvh; } .toolbar { justify-content: flex-start; } }
+/* Drag handle between editor and preview: a 1px line with a wider hit area. */
+.gutter { position: relative; cursor: col-resize; touch-action: none; background: var(--bg-2); outline: 0; }
+.gutter::before { content: ''; position: absolute; inset: 0 4px; background: var(--line); transition: background .15s, inset .15s; }
+.gutter::after { content: ''; position: absolute; top: 50%; left: 50%; width: 5px; height: 36px; translate: -50% -50%; border-radius: 3px; background: var(--line-2); }
+.gutter:hover::before, .gutter.dragging::before, .gutter:focus-visible::before { inset: 0 3px; background: var(--accent); }
+.panes.resizing { cursor: col-resize; user-select: none; }
+.panes.resizing .pane { pointer-events: none; }
+
+/* Source pane. The textarea's text is transparent; the layer under it draws the same text, coloured, with line
+   numbers. Both use identical font, padding and wrapping so every character lines up. */
+.code { position: relative; height: 100%; overflow: hidden; background: var(--surface); }
+.code::before { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--gw) + 4px); background: var(--bg); border-right: 1px solid var(--line); }
+.code-hl { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.code-lines { position: absolute; top: 0; left: 0; right: var(--sbw, 0px); will-change: transform; }
+#src, .code-lines { margin: 0; padding: 8px 16px 40px calc(var(--gw) + 16px); font: var(--code-font); tab-size: 2; letter-spacing: 0; white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; }
+#src { position: relative; z-index: 1; display: block; width: 100%; height: 100%; resize: none; border: 0; outline: 0; background: transparent; color: transparent; caret-color: var(--ink); overflow-y: auto; }
+#src::placeholder { color: var(--muted); }
+#src::selection { color: transparent; background: color-mix(in oklab, var(--accent) 28%, transparent); }
+#src:focus-visible { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--accent) 60%, transparent); }
+.ln { position: relative; margin-inline: calc(-1 * (var(--gw) + 16px)) -16px; padding-inline: calc(var(--gw) + 16px) 16px; color: var(--ink); }
+.ln::before { content: attr(data-n); position: absolute; left: 0; width: var(--gw); padding-right: 6px; text-align: right; color: var(--muted); opacity: .75; }
+.ln.cur { background: color-mix(in oklab, var(--accent) 7%, transparent); }
+.ln.cur::before { color: var(--ink); opacity: 1; }
+/* Markdown colours: blue structure, like the reference editors */
+.editor { --t-mark: #0b4fd1; --t-code: #a31515; --t-link: #0b7a75; --t-quote: #6a737d; }
+:root[data-theme=dark] .editor { --t-mark: #79aaff; --t-code: #e9967a; --t-link: #4ec9b0; --t-quote: #9aa0a6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .editor { --t-mark: #79aaff; --t-code: #e9967a; --t-link: #4ec9b0; --t-quote: #9aa0a6; } }
+.t-h, .t-li, .t-hr, .t-fence { color: var(--t-mark); }
+.t-q { color: var(--t-quote); font-style: italic; }
+.t-c, .t-pre { color: var(--t-code); }
+.t-a { color: var(--t-link); }
+.t-b { font-weight: 700; }
+.t-i { font-style: italic; }
+.t-pipe { color: var(--muted); }
+
+.pane-out { overflow: auto; padding: 18px clamp(16px, 3vw, 32px); position: relative; }
+.statusbar { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 4px 12px; border-top: 1px solid var(--line); font-size: .8rem; color: var(--muted); background: var(--bg); }
+@media (max-width: 760px) { .editor { height: auto; } .panes { height: 70dvh; flex: none; } .toolbar { justify-content: flex-start; } .tb-group + .tb-group { padding-left: 0; border-left: 0; } }
 
 .cheat { display: grid; gap: 12px; }
 .cheat-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface); }
@@ -199,7 +246,7 @@ details[open]::details-content { height: auto; }
 /* Save as PDF prints only the document. */
 @media print {
   body { background: #fff; }
-  .site-head, .site-foot, .page-head, .section, .toolbar, .statusbar, .banner, .pane-src, .skip, .menu { display: none !important; }
+  .site-head, .site-foot, .page-head, .section, .toolbar, .statusbar, .banner, .stylebar, .pane-src, .gutter, .skip, .menu { display: none !important; }
   main, .wrap, .editor, .panes, .pane-out { display: block !important; width: auto !important; height: auto !important; overflow: visible !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; background: none !important; }
 }
 
@@ -252,3 +299,6 @@ details[open]::details-content { height: auto; }
 /* Section headings sit below the compact page h1 in size, so the hierarchy reads correctly. */
 .section > .wrap > h2, .section > .narrow > h2 { font-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.75rem); margin-bottom: 14px; }
 .section { padding-top: clamp(32px, 5vw, 56px); }
+
+/* The intro heading now sits under the editor, at the top of the first section. */
+.section .page-head { padding: 0 0 18px; }

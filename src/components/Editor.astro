@@ -7,7 +7,7 @@ const { focus } = Astro.props;
 <section class="editor" data-editor data-focus={focus} aria-label="Markdown editor">
   <div class="toolbar" role="toolbar" aria-label="Document actions">
     <div class="tb-group">
-      <label class="tb-btn" for="open-file">Open .md</label>
+      <label class="tb-btn" for="open-file">Open</label>
       <input id="open-file" class="sr-only" type="file" accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain" />
       <button type="button" class="tb-btn" data-act="download-md">Download .md</button>
       <button type="button" class="tb-btn" data-act="sample">Example</button>
@@ -15,14 +15,57 @@ const { focus } = Astro.props;
     <div class="tb-group">
       <button type="button" class={`tb-btn${focus === 'html' ? ' primary' : ''}`} data-act="copy-html">Copy HTML</button>
       <button type="button" class={`tb-btn${focus === 'html' ? ' primary' : ''}`} data-act="download-html">Download HTML</button>
-      <button type="button" class={`tb-btn${focus === 'pdf' ? ' primary' : ''}`} data-act="print">Save as PDF</button>
-      <button type="button" class={`tb-btn${focus === 'edit' ? ' primary' : ''}`} data-act="share">Copy share link</button>
+      <button type="button" class={`tb-btn${focus === 'pdf' ? ' primary' : ''}`} data-act="print">Export PDF</button>
+      <button type="button" class={`tb-btn${focus === 'edit' ? ' primary' : ''}`} data-act="share">Share link</button>
     </div>
     <div class="tb-group views" aria-label="Layout">
+      <label class="tb-check"><input type="checkbox" data-sync checked /> Sync scroll</label>
+      <button type="button" class="tb-btn" data-style-toggle aria-expanded="false" aria-controls="stylebar">Style</button>
       <button type="button" class="tb-btn" data-view="write" aria-pressed="false">Write</button>
       <button type="button" class="tb-btn" data-view="split" aria-pressed="true">Split</button>
       <button type="button" class="tb-btn" data-view="preview" aria-pressed="false">Preview</button>
     </div>
+  </div>
+
+  <div class="stylebar" id="stylebar" role="group" aria-label="Preview style" hidden>
+    <label>Font
+      <select data-style="font">
+        <option value="Calibri, Carlito, 'Segoe UI', sans-serif">Calibri</option>
+        <option value="Arial, Helvetica, sans-serif">Arial</option>
+        <option value="'Segoe UI', system-ui, sans-serif">Segoe UI</option>
+        <option value="Verdana, Geneva, sans-serif">Verdana</option>
+        <option value="Georgia, 'Times New Roman', serif">Georgia</option>
+        <option value="'Times New Roman', Times, serif">Times New Roman</option>
+        <option value="Cambria, Caladea, Georgia, serif">Cambria</option>
+        <option value="Garamond, 'EB Garamond', Georgia, serif">Garamond</option>
+        <option value="Consolas, ui-monospace, Menlo, monospace">Consolas</option>
+      </select>
+    </label>
+    <label>Size
+      <select data-style="size">
+        <option value="13px">13</option><option value="14px">14</option><option value="15px">15</option>
+        <option value="16px" selected>16</option><option value="17px">17</option><option value="18px">18</option>
+        <option value="20px">20</option><option value="22px">22</option><option value="24px">24</option>
+      </select>
+    </label>
+    <label>Line spacing
+      <select data-style="lh">
+        <option value="1.3">Tight</option><option value="1.5">Snug</option><option value="1.65" selected>Normal</option>
+        <option value="1.85">Relaxed</option><option value="2">Double</option>
+      </select>
+    </label>
+    <label>Width
+      <select data-style="width">
+        <option value="600px">Narrow</option><option value="780px" selected>Normal</option>
+        <option value="980px">Wide</option><option value="none">Full</option>
+      </select>
+    </label>
+    <label>Align
+      <select data-style="align">
+        <option value="start">Left</option><option value="justify">Justified</option>
+      </select>
+    </label>
+    <button type="button" class="tb-btn" data-style-reset>Reset</button>
   </div>
 
   <p class="banner" data-banner hidden></p>
@@ -30,8 +73,13 @@ const { focus } = Astro.props;
   <div class="panes" data-view-mode="split">
     <div class="pane pane-src">
       <label for="src" class="sr-only">Markdown</label>
-      <textarea id="src" spellcheck="true" autocapitalize="sentences" placeholder="Type or paste Markdown here…"></textarea>
+      <div class="code">
+        <!-- Line numbers and colours are drawn underneath; the textarea on top stays the real, accessible editor. -->
+        <div class="code-hl" aria-hidden="true"><div class="code-lines" data-hl></div></div>
+        <textarea id="src" spellcheck="false" autocapitalize="sentences" wrap="soft" placeholder="Type or paste Markdown here…"></textarea>
+      </div>
     </div>
+    <div class="gutter" data-gutter role="separator" tabindex="0" aria-orientation="vertical" aria-controls="src" aria-label="Resize editor and preview" aria-valuemin="20" aria-valuemax="80" aria-valuenow="50"></div>
     <div class="pane pane-out">
       <article id="out" class="md" aria-live="off" aria-label="Preview"></article>
     </div>

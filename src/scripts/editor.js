@@ -5,6 +5,7 @@ import 'katex/dist/katex.min.css';
 import mdCss from '../styles/md.css?raw';
 import { render, titleOf, fileNameOf, stats } from '../lib/render.js';
 import { encode, decode, LONG_LINK } from '../lib/share.js';
+import { highlight, plain } from '../lib/highlight.js';
 import SAMPLE from '../data/sample.md?raw';
 
 const root = document.querySelector('[data-editor]');
@@ -95,9 +96,36 @@ function init(root) {
     }
   }
 
+  // ---- source layer: line numbers, colours and the current line, drawn under the textarea ----
+  const hl = $('[data-hl]');
+  const code = src.parentElement;
+  let curLine = -1;
+  function drawSource() {
+    hl.innerHTML = src.value.length > 200_000 ? plain(src.value) : highlight(src.value);
+    curLine = -1;
+    markCurrent();
+    hl.style.transform = `translateY(${-src.scrollTop}px)`;
+  }
+  function markCurrent() {
+    const n = src.value.slice(0, src.selectionStart).split('\n').length - 1;
+    if (n === curLine) return;
+    hl.children[curLine]?.classList.remove('cur');
+    hl.children[n]?.classList.add('cur');
+    curLine = n;
+  }
+  document.addEventListener('selectionchange', () => { if (document.activeElement === src) markCurrent(); });
+  src.addEventListener('blur', () => { hl.children[curLine]?.classList.remove('cur'); curLine = -1; });
+  // The layer must be exactly as wide as the textarea's text area, which a scrollbar narrows.
+  const fitLayer = () => code.style.setProperty('--sbw', `${src.offsetWidth - src.clientWidth}px`);
+  new ResizeObserver(fitLayer).observe(src);
+  // The editor fills the screen below the sticky site header.
+  const head = document.querySelector('.site-head');
+  if (head) new ResizeObserver(() => document.documentElement.style.setProperty('--head-h', `${head.offsetHeight}px`)).observe(head);
+
   let frame = 0;
   let saveTimer;
   function update() {
+    drawSource(); // at once: the textarea's own text is transparent, so this layer is what the writer sees
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
       out.innerHTML = clean(render(src.value));
@@ -114,11 +142,18 @@ function init(root) {
   // Redraw diagrams in the new colours when the theme switch (or the system) changes.
   document.addEventListener('themechange', () => { mermaidMod = null; diagramCache.clear(); update(); });
 
-  // ---- scroll sync: keep the preview near the part of the text being read ----
+  // ---- scroll sync: keep the preview on the part of the text being read (can be switched off) ----
+  const SYNC_KEY = 'md-preview:sync';
+  const syncBox = $('[data-sync]');
+  try { if (localStorage.getItem(SYNC_KEY) === 'off') syncBox.checked = false; } catch {}
+  syncBox.addEventListener('change', () => { try { localStorage.setItem(SYNC_KEY, syncBox.checked ? 'on' : 'off'); } catch {} });
   src.addEventListener('scroll', () => {
-    if (panes.dataset.viewMode !== 'split') return;
-    const lineHeight = parseFloat(getComputedStyle(src).lineHeight) || 22;
-    const line = Math.floor(src.scrollTop / lineHeight);
+    hl.style.transform = `translateY(${-src.scrollTop}px)`;
+    fitLayer();
+    if (!syncBox.checked || panes.dataset.viewMode !== 'split') return;
+    // First source line visible at the top, measured on the drawn lines so wrapped lines count correctly.
+    let line = 0;
+    for (const el of hl.children) { if (el.offsetTop + el.offsetHeight > src.scrollTop + 8) break; line++; }
     let target = null;
     for (const el of out.querySelectorAll('[data-line]')) { if (+el.dataset.line <= line) target = el; else break; }
     const pane = out.parentElement;
@@ -133,6 +168,85 @@ function init(root) {
   };
   root.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
   if (matchMedia('(max-width: 760px)').matches) setView('write');
+
+  // ---- resizable split: drag the gutter, or focus it and use the arrow keys ----
+  const gutter = $('[data-gutter]');
+  const SPLIT_KEY = 'md-preview:split';
+  const setSplit = (pct, save) => {
+    pct = Math.round(Math.min(80, Math.max(20, pct)) * 10) / 10;
+    panes.style.setProperty('--split', `${pct}%`);
+    gutter.setAttribute('aria-valuenow', String(Math.round(pct)));
+    if (save) { try { localStorage.setItem(SPLIT_KEY, String(pct)); } catch {} }
+  };
+  { let saved = null; try { saved = parseFloat(localStorage.getItem(SPLIT_KEY)); } catch {} if (saved) setSplit(saved, false); }
+  const pctAt = (x) => { const r = panes.getBoundingClientRect(); return ((x - r.left) / r.width) * 100; };
+  gutter.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    gutter.setPointerCapture(e.pointerId);
+    gutter.classList.add('dragging');
+    panes.classList.add('resizing');
+  });
+  gutter.addEventListener('pointermove', (e) => { if (gutter.hasPointerCapture(e.pointerId)) setSplit(pctAt(e.clientX), false); });
+  const endDrag = (e) => {
+    if (!gutter.classList.contains('dragging')) return;
+    gutter.classList.remove('dragging');
+    panes.classList.remove('resizing');
+    setSplit(pctAt(e.clientX), true);
+  };
+  gutter.addEventListener('pointerup', endDrag);
+  gutter.addEventListener('pointercancel', endDrag);
+  gutter.addEventListener('dblclick', () => setSplit(50, true));
+  gutter.addEventListener('keydown', (e) => {
+    const now = parseFloat(panes.style.getPropertyValue('--split')) || 50;
+    const step = e.shiftKey ? 10 : 2;
+    const next = { ArrowLeft: now - step, ArrowRight: now + step, Home: 20, End: 80, Enter: 50 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    setSplit(next, true);
+  });
+
+  // ---- preview style: font, size, spacing, width, alignment ----
+  // Each control sets a CSS variable on the preview, so the same look goes into Save as PDF and Download HTML.
+  // Values are only ever taken from the <option> lists, never from storage as-is.
+  const STYLE_KEY = 'md-preview:style';
+  const styleBar = $('#stylebar');
+  const styleToggle = $('[data-style-toggle]');
+  const styleControls = [...styleBar.querySelectorAll('[data-style]')];
+  const STYLE_VARS = { font: '--md-font', size: '--md-size', lh: '--md-lh', width: '--md-width', align: '--md-align' };
+  const styleDefaults = Object.fromEntries(styleControls.map((s) => [s.dataset.style, s.options[s.selectedIndex].value]));
+  const allowed = (sel, v) => [...sel.options].some((o) => o.value === v);
+  const applyStyle = (save) => {
+    const chosen = {};
+    for (const sel of styleControls) {
+      const k = sel.dataset.style;
+      chosen[k] = sel.value;
+      if (sel.value === styleDefaults[k]) out.style.removeProperty(STYLE_VARS[k]);
+      else out.style.setProperty(STYLE_VARS[k], sel.value);
+    }
+    if (save) { try { localStorage.setItem(STYLE_KEY, JSON.stringify(chosen)); } catch {} }
+  };
+  {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STYLE_KEY)) || {}; } catch {}
+    for (const sel of styleControls) {
+      const v = saved[sel.dataset.style];
+      if (typeof v === 'string' && allowed(sel, v)) sel.value = v;
+    }
+    applyStyle(false);
+  }
+  styleBar.addEventListener('change', () => applyStyle(true));
+  styleBar.querySelector('[data-style-reset]').addEventListener('click', () => {
+    for (const sel of styleControls) sel.value = styleDefaults[sel.dataset.style];
+    applyStyle(true);
+    announce('Preview style reset.');
+  });
+  styleToggle.addEventListener('click', () => {
+    const open = styleBar.hidden;
+    styleBar.hidden = !open;
+    styleToggle.setAttribute('aria-expanded', String(open));
+    if (open) styleControls[0].focus();
+  });
 
   // ---- files ----
   const save = (blob, name) => {
@@ -174,7 +288,7 @@ ${mdCss}
 </style>
 </head>
 <body>
-<article class="md">
+<article class="md"${out.getAttribute('style') ? ` style="${esc(out.getAttribute('style'))}"` : ''}>
 ${out.innerHTML}
 </article>
 </body>
