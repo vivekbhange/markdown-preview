@@ -169,7 +169,7 @@ function init(root) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 ${hasMath ? '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">\n' : ''}<style>
-body { margin: 0; padding: 40px 20px; background: #fff; color: #1f2328; font: 16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { margin: 0; padding: 40px 20px; background: #fff; color: #1f2328; font: 16px/1.65 Calibri, Carlito, "Segoe UI", sans-serif; }
 ${mdCss}
 </style>
 </head>

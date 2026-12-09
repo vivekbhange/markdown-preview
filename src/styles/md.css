@@ -1,13 +1,14 @@
 /* Styles for rendered Markdown. Also embedded into downloaded HTML files, so keep it self-contained:
    it uses its own variables with light defaults and a dark override. */
 .md { --md-ink: #1f2328; --md-muted: #59636e; --md-line: #d1d9e0; --md-soft: #f6f8fa; --md-link: #0969da; --md-mark: #fff8c5;
-  max-width: 780px; margin: 0 auto; color: var(--md-ink); line-height: 1.65; overflow-wrap: break-word; }
+  max-width: 780px; margin: 0 auto; color: var(--md-ink); line-height: 1.65; overflow-wrap: break-word;
+  font-family: Calibri, Carlito, 'Segoe UI', sans-serif; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .md { --md-ink: #e6edf3; --md-muted: #9198a1; --md-line: #3d444d; --md-soft: #151b23; --md-link: #4493f8; --md-mark: #4d4000; }
 }
 :root[data-theme="dark"] .md { --md-ink: #e6edf3; --md-muted: #9198a1; --md-line: #3d444d; --md-soft: #151b23; --md-link: #4493f8; --md-mark: #4d4000; }
 .md > :first-child { margin-top: 0; }
-.md h1, .md h2, .md h3, .md h4, .md h5, .md h6 { margin: 1.6em 0 .6em; line-height: 1.25; font-weight: 650; }
+.md h1, .md h2, .md h3, .md h4, .md h5, .md h6 { margin: 1.6em 0 .6em; line-height: 1.25; font-weight: 650; font-family: inherit; letter-spacing: 0; }
 .md h1 { font-size: 2em; padding-bottom: .3em; border-bottom: 1px solid var(--md-line); }
 .md h2 { font-size: 1.5em; padding-bottom: .3em; border-bottom: 1px solid var(--md-line); }
 .md h3 { font-size: 1.25em; }
