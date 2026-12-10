@@ -16,7 +16,7 @@
     "node": ">=22.23.4"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "5.3.0",
+    "@fontsource-variable/roboto": "5.3.0",
     "@vscode/markdown-it-katex": "1.1.2",
     "astro": "7.4.7",
     "dompurify": "3.5.0",
