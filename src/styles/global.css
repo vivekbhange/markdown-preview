@@ -302,3 +302,6 @@ details[open]::details-content { height: auto; }
 
 /* The intro heading now sits under the editor, at the top of the first section. */
 .section .page-head { padding: 0 0 18px; }
+
+/* "More free tools" row: solid colours instead of opacity, so the small text meets WCAG contrast in both themes. */
+.more-tools h2, .more-tools a span { opacity: 1; color: var(--ink-2); }
