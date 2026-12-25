@@ -61,7 +61,8 @@ export function titleOf(markdown, fallback = 'Untitled') {
 }
 
 export function fileNameOf(markdown) {
-  return titleOf(markdown, 'document').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'document';
+  const name = titleOf(markdown, 'document').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+  return Array.from(name).slice(0, 60).join('') || 'document';
 }
 
 export function stats(markdown) {
