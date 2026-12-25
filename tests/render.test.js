@@ -34,6 +34,9 @@ test('top-level blocks carry their source line for scroll sync', () => {
 test('titles, file names and stats', () => {
   assert.equal(titleOf('intro\n\n## My *Great* Doc ##\n'), 'My Great Doc');
   assert.equal(fileNameOf('# Q3 Report: Sales & Growth'), 'q3-report-sales-growth');
+  assert.equal(fileNameOf('# बैठक के नोट्स'), 'बैठक-के-नोट्स');
+  assert.equal(fileNameOf('# Résumé für Zoë'), 'résumé-für-zoë');
+  assert.equal(fileNameOf('# Привет мир'), 'привет-мир');
   assert.equal(fileNameOf('no heading'), 'document');
   assert.deepEqual(stats('one two three'), { words: 3, chars: 13, minutes: 1 });
 });
