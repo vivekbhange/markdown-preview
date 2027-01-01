@@ -35,6 +35,11 @@ test('titles, file names and stats', () => {
   assert.equal(titleOf('intro\n\n## My *Great* Doc ##\n'), 'My Great Doc');
   assert.equal(fileNameOf('# Q3 Report: Sales & Growth'), 'q3-report-sales-growth');
   assert.equal(fileNameOf('no heading'), 'document');
+  assert.equal(fileNameOf('# बैठक के नोट्स'), 'बैठक-के-नोट्स', 'Hindi keeps its vowel signs');
+  assert.equal(fileNameOf('# Résumé für Zoë'), 'résumé-für-zoë');
+  assert.equal(fileNameOf('# Привет мир'), 'привет-мир');
+  assert.equal(fileNameOf('# a/b\\c:d*?"<>|e 👍'), 'a-b-c-d-e', 'no characters a file name cannot have');
+  assert.equal(fileNameOf(`# ${'a'.repeat(51)}${'𝒜'.repeat(14)}`), `${'a'.repeat(51)}${'𝒜'.repeat(9)}`, 'the cut never splits a character');
   assert.deepEqual(stats('one two three'), { words: 3, chars: 13, minutes: 1 });
 });
 

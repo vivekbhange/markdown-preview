@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: downloads are named after headings in every language, for example `बैठक-के-नोट्स.md` instead of `document.md` (#1). Thanks to @CraftCamp1.
+
 ## 0.1.0 (2026-12-01)
 
 First release at https://markdown.vivekbhange.tech.
